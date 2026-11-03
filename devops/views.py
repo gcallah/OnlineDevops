@@ -2,13 +2,17 @@ from django.http \
     import request, \
     HttpRequest, HttpResponseServerError, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404
+from django.urls import reverse, NoReverseMatch
 from django.views.decorators.http import require_http_methods
 from decimal import Decimal
+import logging
 import random
 import urllib.request
 from bs4 import BeautifulSoup as bs
 import re
 from .models import Question, Grade, Quiz, CourseModule, ModuleSection, Extras
+
+logger = logging.getLogger(__name__)
 
 site_hdr = "Modern Software Engineering"
 
@@ -345,13 +349,18 @@ def get_nav_links(curr_module, correct_pct, curr_quiz, mod_nm):
     nav_links = {}
     # show link to next module if it exists
     if curr_module is not None:
-        nav_links = {
-            'next': 'devops:' +
-            curr_module.next_module
-            if curr_module.next_module else False
-        }
+        next_link = False
+        if curr_module.next_module:
+            next_link = 'devops:' + curr_module.next_module
+            try:
+                reverse(next_link)
+            except NoReverseMatch:
+                # e.g. 'final', which has no page: don't link to it
+                next_link = False
+        nav_links = {'next': next_link}
         # If user fails, show link to previous module
-        if correct_pct < curr_quiz.minpass:
+        minpass = curr_quiz.minpass if curr_quiz else DEF_MINPASS
+        if correct_pct < minpass:
             nav_links['previous'] = 'devops:' + mod_nm
     return nav_links
 
@@ -441,7 +450,6 @@ def grade_quiz(request: HttpRequest()) -> list:
             raise HttpResponseBadRequest("ERROR: Method not allowed")
 
     # And if we crashed along the way - we crash gracefully...
-    except Exception as e:
-        return HttpResponseServerError(e.__cause__,
-                                       e.__context__,
-                                       e.__traceback__)
+    except Exception:
+        logger.exception("Error grading quiz")
+        return HttpResponseServerError("Error grading quiz.")
