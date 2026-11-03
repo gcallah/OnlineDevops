@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(make db:*)",
+      "Bash(make prod:*)",
+      "Bash(./restore.sh:*)",
+      "Bash(./deploy.sh:*)"
+    ]
+  }
+}

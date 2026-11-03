@@ -90,5 +90,7 @@ final_test:
 	$(UDIR)/qexport.py > quizzes/new_test.txt
 
 prod: $(SRCS) tests db
-	-git commit -a
+	# stage tracked changes, but never db.sqlite3: it is prod's live database
+	git add -u -- . ':(exclude)*.sqlite3'
+	-git commit
 	git push origin master

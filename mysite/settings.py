@@ -30,6 +30,7 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() not in \
 ALLOWED_HOSTS = [
     'www.thedevopscourse.com',
     '127.0.0.1',
+    'localhost',
     '0.0.0.0',
     'nyustaging.pythonanywhere.com'
 ]
